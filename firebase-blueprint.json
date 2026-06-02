@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "Channel": {
+      "title": "Channel",
+      "description": "Represents a subfolder in the Google Drive directory acting as a YouTube channel.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique Google Drive folder ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the channel (folder name)."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description derived from Drive metadata or customized."
+        },
+        "subscriberCount": {
+          "type": "integer",
+          "description": "Number of simulated subscribers."
+        },
+        "videoCount": {
+          "type": "integer",
+          "description": "The count of video files in this channel."
+        },
+        "imageCount": {
+          "type": "integer",
+          "description": "The count of image files in this channel."
+        },
+        "syncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The ISO timestamp when this channel was last synced."
+        }
+      },
+      "required": ["id", "name"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Represents an individual video or image file from Google Drive.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique Google Drive file ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "The file name/title."
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "The file media mimeType."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["video", "image"],
+          "description": "Whether the file is stored as a video or image."
+        },
+        "isShort": {
+          "type": "boolean",
+          "description": "True if it conforms to vertical aspect ratio or YouTube Shorts duration/title patterns."
+        },
+        "size": {
+          "type": "integer",
+          "description": "Size of the file in bytes."
+        },
+        "parentFolderId": {
+          "type": "string",
+          "description": "The ID of the Channel subfolder this belongs to."
+        },
+        "parentFolderName": {
+          "type": "string",
+          "description": "The clean folder name representing the Channel."
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "Google Drive preview/thumbnail link."
+        },
+        "views": {
+          "type": "integer",
+          "description": "The simulated/actual view count."
+        },
+        "likes": {
+          "type": "integer",
+          "description": "The count of likes for this item."
+        },
+        "syncedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when compiled into database."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO creation timestamp from Drive."
+        }
+      },
+      "required": ["id", "title", "mimeType", "type", "parentFolderId"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Represents a viewer's comment left on a video or image post.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique comment ID."
+        },
+        "mediaItemId": {
+          "type": "string",
+          "description": "The media item ID being commented on."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Name of the commenter."
+        },
+        "text": {
+          "type": "string",
+          "description": "The text content of the comment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp of submission."
+        }
+      },
+      "required": ["id", "mediaItemId", "authorName", "text"]
+    }
+  },
+  "firestore": {
+    "/channels/{channelId}": {
+      "schema": "Channel",
+      "description": "Metadata for nested drive subfolders represented as YouTube channels."
+    },
+    "/media/{mediaId}": {
+      "schema": "MediaItem",
+      "description": "All videos and images synced from Google Drive."
+    },
+    "/media/{mediaId}/comments/{commentId}": {
+      "schema": "Comment",
+      "description": "Comments belonging to specific media files."
+    }
+  }
+}

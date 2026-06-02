@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global safety net: Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Channel validation helper
+    function isValidChannel(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 200;
+    }
+
+    // MediaItem validation helper
+    function isValidMediaItem(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 300 &&
+             data.mimeType is string && data.mimeType.size() <= 100 &&
+             data.type is string && (data.type == 'video' || data.type == 'image') &&
+             data.parentFolderId is string && data.parentFolderId.size() <= 128;
+    }
+
+    // Comment validation helper
+    function isValidComment(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.mediaItemId is string && data.mediaItemId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 100 &&
+             data.text is string && data.text.size() > 0 && data.text.size() <= 2000;
+    }
+
+    // Match definitions
+    match /channels/{channelId} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && isValidChannel(incoming());
+      allow delete: if isSignedIn();
+    }
+
+    match /media/{mediaId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidMediaItem(incoming());
+      allow update: if (isSignedIn() && isValidMediaItem(incoming())) || (!isSignedIn() && incoming().diff(resource.data).affectedKeys().hasOnly(['views', 'likes']));
+      allow delete: if isSignedIn();
+      
+      // Subcollection for comments
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isValidComment(incoming());
+        allow update, delete: if isSignedIn();
+      }
+    }
+  }
+}

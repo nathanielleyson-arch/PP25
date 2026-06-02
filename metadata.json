@@ -1,0 +1,8 @@
+{
+  "name": "DriveTube",
+  "description": "A YouTube-like video and image gallery synced from a public Google Drive folder, including Channels, Shorts, Search, and interactive feedback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
